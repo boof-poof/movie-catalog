@@ -9,7 +9,7 @@ from fastapi import (
 
 from api.api_v1.movies.crud import FILMS
 from api.api_v1.movies.dependecies import prefetch_film, generate_id
-from schemas.movie import Movie
+from schemas.movie import Movie, MovieCreate
 
 router = APIRouter(
     prefix="/movies",
@@ -31,26 +31,13 @@ def read_movies() -> list[Movie]:
     status_code=status.HTTP_201_CREATED,
 )
 def create_movie(
+    movie_data: MovieCreate,
     movie_id: Annotated[
         int,
         Depends(generate_id),
     ],
-    title: Annotated[
-        str,
-        Len(min_length=2, max_length=20),
-        Form(),
-    ],
-    description: Annotated[
-        str,
-        Len(min_length=2, max_length=20),
-        Form(),
-    ],
 ) -> Movie:
-    new_movie = Movie(
-        id=movie_id,
-        title=title,
-        description=description,
-    )
+    new_movie = Movie(id=movie_id, **movie_data.model_dump())
     FILMS.append(new_movie)
     return new_movie
 
