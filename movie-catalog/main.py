@@ -4,6 +4,8 @@ from fastapi import (
 )
 from fastapi.responses import HTMLResponse
 
+from schemas.movie import Movie
+
 app = FastAPI(
     title="Movie Catalog",
 )
@@ -28,3 +30,25 @@ def read_root(
         </html>
         """
     return HTMLResponse(content=html)
+
+
+FILMS = [
+    Movie(
+        id=1,
+        title="Фильм 1",
+        description="Описание фильма 1",
+    ),
+    Movie(
+        id=2,
+        title="Фильм 2",
+        description="Описание фильма 2",
+    ),
+]
+
+
+@app.get(
+    "/movies",
+    response_model=list[Movie],
+)
+def read_movies() -> list[Movie]:
+    return FILMS
