@@ -1,3 +1,5 @@
+from operator import attrgetter
+
 from fastapi import HTTPException
 from starlette import status
 
@@ -19,3 +21,9 @@ def prefetch_film(
         status_code=status.HTTP_404_NOT_FOUND,
         detail="Фильм не найден",
     )
+
+
+def generate_id() -> int:
+    if FILMS:
+        return max(FILMS, key=attrgetter("id")).id + 1
+    return 1
