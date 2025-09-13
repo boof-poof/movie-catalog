@@ -7,6 +7,7 @@ from pydantic import BaseModel
 class BaseMovie(BaseModel):
     title: str
     description: str
+    slug: str
 
 
 class MovieCreate(BaseMovie):
@@ -28,5 +29,3 @@ class Movie(BaseMovie):
     """
     Модель фильма
     """
-
-    id: int
