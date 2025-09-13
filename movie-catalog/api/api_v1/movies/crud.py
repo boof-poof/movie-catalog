@@ -1,30 +1,31 @@
-from schemas.movie import Movie
+from fastapi import (
+    HTTPException,
+    status,
+)
+
+from api.api_v1.movies.storage import FILMS
+from schemas.movie import Movie, MovieCreate
 
 
-FILMS = [
-    Movie(
-        title="Побег из Шоушенка",
-        description="Банкир несправедливо осуждён и планирует побег из тюрьмы Шоушенк.",
-        slug="pobeg-iz-shoushenka",
-    ),
-    Movie(
-        title="Начало",
-        description="Профессиональный вор проникает в сны людей, чтобы украсть или внедрить идеи.",
-        slug="nachalo",
-    ),
-    Movie(
-        title="Интерстеллар",
-        description="Команда исследователей путешествует сквозь червоточину в космосе в поисках нового дома для человечества.",
-        slug="interstellar",
-    ),
-    Movie(
-        title="Зелёная миля",
-        description="Охранник тюрьмы обнаруживает, что один из заключённых обладает мистическими способностями.",
-        slug="zelenaya-milya",
-    ),
-    Movie(
-        title="Криминальное чтиво",
-        description="Переплетённые истории преступников, боксера и пары грабителей.",
-        slug="kriminalnoe-chtivo",
-    ),
-]
+def create_movie_obj(movie_data: MovieCreate) -> Movie:
+    new_movie = Movie(**movie_data.model_dump())
+    FILMS.append(new_movie)
+    return new_movie
+
+
+def get_all_movies() -> list[Movie]:
+    return FILMS
+
+
+def get_movie_by_slug(slug: str) -> Movie | None:
+    film: Movie | None = next(
+        (film for film in FILMS if film.slug == slug),
+        None,
+    )
+    if film:
+        return film
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Фильм не найден",
+    )
