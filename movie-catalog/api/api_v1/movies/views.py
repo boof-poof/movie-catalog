@@ -43,7 +43,7 @@ def create_movie(
 
 
 @router.get(
-    "/{movie_id}",
+    "/{slug}",
     response_model=Movie,
 )
 def read_movie(

@@ -1,14 +1,30 @@
 from schemas.movie import Movie
 
+
 FILMS = [
     Movie(
-        id=1,
-        title="Фильм 1",
-        description="Описание фильма 1",
+        title="Побег из Шоушенка",
+        description="Банкир несправедливо осуждён и планирует побег из тюрьмы Шоушенк.",
+        slug="pobeg-iz-shoushenka",
     ),
     Movie(
-        id=2,
-        title="Фильм 2",
-        description="Описание фильма 2",
+        title="Начало",
+        description="Профессиональный вор проникает в сны людей, чтобы украсть или внедрить идеи.",
+        slug="nachalo",
+    ),
+    Movie(
+        title="Интерстеллар",
+        description="Команда исследователей путешествует сквозь червоточину в космосе в поисках нового дома для человечества.",
+        slug="interstellar",
+    ),
+    Movie(
+        title="Зелёная миля",
+        description="Охранник тюрьмы обнаруживает, что один из заключённых обладает мистическими способностями.",
+        slug="zelenaya-milya",
+    ),
+    Movie(
+        title="Криминальное чтиво",
+        description="Переплетённые истории преступников, боксера и пары грабителей.",
+        slug="kriminalnoe-chtivo",
     ),
 ]

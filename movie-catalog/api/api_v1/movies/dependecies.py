@@ -8,10 +8,10 @@ from schemas.movie import Movie
 
 
 def prefetch_film(
-    movie_id: int,
+    slug: str,
 ) -> Movie:
     film: Movie | None = next(
-        (film for film in FILMS if film.id == movie_id),
+        (film for film in FILMS if film.slug == slug),
         None,
     )
     if film:
