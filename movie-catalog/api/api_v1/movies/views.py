@@ -1,14 +1,12 @@
 from typing import Annotated
-from annotated_types import Len
 from fastapi import (
     Depends,
     APIRouter,
     status,
-    Form,
 )
 
 from api.api_v1.movies.crud import FILMS
-from api.api_v1.movies.dependecies import prefetch_film, generate_id
+from api.api_v1.movies.dependecies import prefetch_film, generate_slug
 from schemas.movie import Movie, MovieCreate
 
 router = APIRouter(
@@ -32,12 +30,12 @@ def read_movies() -> list[Movie]:
 )
 def create_movie(
     movie_data: MovieCreate,
-    movie_id: Annotated[
-        int,
-        Depends(generate_id),
-    ],
 ) -> Movie:
-    new_movie = Movie(id=movie_id, **movie_data.model_dump())
+    movie_slug = generate_slug(movie_data.title)
+    new_movie = Movie(
+        slug=movie_slug,
+        **movie_data.model_dump(),
+    )
     FILMS.append(new_movie)
     return new_movie
 
