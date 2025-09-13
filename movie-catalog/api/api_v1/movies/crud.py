@@ -1,14 +1,31 @@
-from schemas.movie import Movie
+from fastapi import (
+    HTTPException,
+    status,
+)
 
-FILMS = [
-    Movie(
-        id=1,
-        title="Фильм 1",
-        description="Описание фильма 1",
-    ),
-    Movie(
-        id=2,
-        title="Фильм 2",
-        description="Описание фильма 2",
-    ),
-]
+from api.api_v1.movies.storage import FILMS
+from schemas.movie import Movie, MovieCreate
+
+
+def create_movie_obj(movie_data: MovieCreate) -> Movie:
+    new_movie = Movie(**movie_data.model_dump())
+    FILMS.append(new_movie)
+    return new_movie
+
+
+def get_all_movies() -> list[Movie]:
+    return FILMS
+
+
+def get_movie_by_slug(slug: str) -> Movie | None:
+    film: Movie | None = next(
+        (film for film in FILMS if film.slug == slug),
+        None,
+    )
+    if film:
+        return film
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Фильм не найден",
+    )
