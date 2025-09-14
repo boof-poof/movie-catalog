@@ -7,8 +7,7 @@ from fastapi import (
 )
 
 from api.api_v1.movies.crud import (
-    create_movie_obj,
-    get_all_movies,
+    storage,
     get_movie_by_slug,
 )
 from schemas.movie import Movie, MovieCreate
@@ -24,7 +23,7 @@ router = APIRouter(
     response_model=list[Movie],
 )
 def read_movies() -> list[Movie]:
-    return get_all_movies()
+    return storage.get()
 
 
 @router.post(
@@ -35,7 +34,7 @@ def read_movies() -> list[Movie]:
 def create_movie(
     movie_data: MovieCreate,
 ) -> Movie:
-    return create_movie_obj(movie_data)
+    return storage.create(movie_data)
 
 
 @router.get(
