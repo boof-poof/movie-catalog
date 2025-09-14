@@ -1,27 +1,74 @@
-from fastapi import (
-    HTTPException,
-    status,
-)
+from fastapi import HTTPException
+from pydantic import BaseModel
+from starlette import status
 
-from api.api_v1.movies.storage import FILMS
 from schemas.movie import Movie, MovieCreate
 
 
-def create_movie_obj(movie_data: MovieCreate) -> Movie:
-    new_movie = Movie(**movie_data.model_dump())
-    FILMS.append(new_movie)
-    return new_movie
+class MovieStorage(BaseModel):
+    slug_to_movie: dict[str, Movie] = {}
+
+    def get(self) -> list[Movie]:
+        return list(self.slug_to_movie.values())
+
+    def get_by_slug(self, slug: str) -> Movie | None:
+        return self.slug_to_movie.get(slug)
+
+    def create(self, movie_in: MovieCreate) -> Movie:
+        movie = Movie(
+            **movie_in.model_dump(),
+        )
+        self.slug_to_movie[movie.slug] = movie
+        return movie
 
 
-def get_all_movies() -> list[Movie]:
-    return FILMS
+storage = MovieStorage()
+storage.create(
+    MovieCreate(
+        title="Побег из Шоушенка",
+        description="Банкир несправедливо осуждён и планирует побег из тюрьмы Шоушенк.",
+        slug="pobeg-iz-shoushenka",
+    )
+)
+storage.create(
+    MovieCreate(
+        title="Интерстеллар",
+        description="Команда исследователей путешествует сквозь червоточину в космосе в поисках нового дома для человечества.",
+        slug="interstellar",
+    )
+)
+storage.create(
+    MovieCreate(
+        title="Начало",
+        description="Профессиональный вор проникает в сны людей, чтобы украсть или внедрить идеи.",
+        slug="nachalo",
+    )
+)
+storage.create(
+    MovieCreate(
+        title="Интерстеллар",
+        description="Команда исследователей путешествует сквозь червоточину в космосе в поисках нового дома для человечества.",
+        slug="interstellar",
+    )
+)
+storage.create(
+    MovieCreate(
+        title="Зелёная миля",
+        description="Охранник тюрьмы обнаруживает, что один из заключённых обладает мистическими способностями.",
+        slug="zelenaya-milya",
+    )
+)
+storage.create(
+    MovieCreate(
+        title="Криминальное чтиво",
+        description="Переплетённые истории преступников, боксера и пары грабителей.",
+        slug="kriminalnoe-chtivo",
+    )
+)
 
 
 def get_movie_by_slug(slug: str) -> Movie | None:
-    film: Movie | None = next(
-        (film for film in FILMS if film.slug == slug),
-        None,
-    )
+    film: Movie | None = storage.get_by_slug(slug)
     if film:
         return film
 

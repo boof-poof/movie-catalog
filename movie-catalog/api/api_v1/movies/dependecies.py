@@ -1,6 +1,5 @@
 import re
 
-
 TRANSLIT_MAP = {
     "ё": "yo",
     "а": "a",
