@@ -7,7 +7,10 @@ from fastapi import (
 )
 
 from api.api_v1.movies.crud import get_movie_by_slug, storage
-from schemas.movie import Movie
+from schemas.movie import (
+    Movie,
+    MovieUpdate,
+)
 
 router = APIRouter(
     prefix="/{slug}",
@@ -25,18 +28,34 @@ router = APIRouter(
     },
 )
 
+MovieBySlug = Annotated[
+    Movie,
+    Depends(get_movie_by_slug),
+]
+
 
 @router.get(
     "/",
     response_model=Movie,
 )
 def read_movie(
-    film: Annotated[
-        Movie,
-        Depends(get_movie_by_slug),
-    ],
+    target_movie: MovieBySlug,
 ) -> Movie:
-    return film
+    return target_movie
+
+
+@router.put(
+    "/",
+    response_model=Movie,
+)
+def update_movie(
+    target_movie: MovieBySlug,
+    target_movie_in: MovieUpdate,
+) -> Movie:
+    return storage.update(
+        movie=target_movie,
+        movie_in=target_movie_in,
+    )
 
 
 @router.delete(
@@ -44,9 +63,6 @@ def read_movie(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def delete_short_url(
-    target_movie: Annotated[
-        Movie,
-        Depends(get_movie_by_slug),
-    ],
+    target_movie: MovieBySlug,
 ) -> None:
     storage.delete(movie_in=target_movie)

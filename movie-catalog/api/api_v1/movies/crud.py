@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 from starlette import status
 
-from schemas.movie import Movie, MovieCreate
+from schemas.movie import Movie, MovieCreate, MovieUpdate
 
 
 class MovieStorage(BaseModel):
@@ -26,6 +26,15 @@ class MovieStorage(BaseModel):
 
     def delete(self, movie_in: Movie) -> None:
         self.delete_by_slug(movie_in.slug)
+
+    def update(
+        self,
+        movie: Movie,
+        movie_in: MovieUpdate,
+    ) -> Movie:
+        for field_name, field_value in movie_in:
+            setattr(movie, field_name, field_value)
+        return movie
 
 
 storage = MovieStorage()

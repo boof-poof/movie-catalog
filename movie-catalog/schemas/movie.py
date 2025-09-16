@@ -37,6 +37,12 @@ class MovieCreate(BaseMovie):
         return self
 
 
+class MovieUpdate(BaseMovie):
+    """
+    Модель для обновления информации о фильме
+    """
+
+
 class Movie(BaseMovie):
     """
     Модель фильма
