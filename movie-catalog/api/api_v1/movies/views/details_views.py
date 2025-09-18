@@ -11,6 +11,7 @@ from schemas.movie import (
     Movie,
     MovieUpdate,
     MoviePartialUpdate,
+    MovieRead,
 )
 
 router = APIRouter(
@@ -37,7 +38,7 @@ MovieBySlug = Annotated[
 
 @router.get(
     "/",
-    response_model=Movie,
+    response_model=MovieRead,
 )
 def read_movie(
     target_movie: MovieBySlug,
@@ -47,7 +48,7 @@ def read_movie(
 
 @router.put(
     "/",
-    response_model=Movie,
+    response_model=MovieRead,
 )
 def update_movie(
     target_movie: MovieBySlug,
@@ -61,7 +62,7 @@ def update_movie(
 
 @router.patch(
     "/",
-    response_model=Movie,
+    response_model=MovieRead,
 )
 def update_movie_partial(
     target_movie: MovieBySlug,
