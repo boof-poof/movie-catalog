@@ -52,6 +52,26 @@ class MovieStorage(BaseModel):
 
         return cls.model_validate_json(MOVIE_STORAGE_FILEPATH.read_text())
 
+    def init_storage(self):
+        try:
+            data = MovieStorage.read_from_file()
+        except ValidationError as error:
+            self.save_to_file()
+            log.warning(
+                "Перезаписан файл хранилища `%s` из-за ошибки %s.",
+                MOVIE_STORAGE_FILENAME,
+                error,
+            )
+            return
+
+        self.slug_to_movie.update(
+            data.slug_to_movie,
+        )
+        log.warning(
+            "Восстановлены данные из файла хранилища `%s`",
+            MOVIE_STORAGE_FILENAME,
+        )
+
     def get(self) -> list[Movie]:
         return list(self.slug_to_movie.values())
 
@@ -103,47 +123,33 @@ class MovieStorage(BaseModel):
         return movie
 
 
-try:
-    storage = MovieStorage.read_from_file()
-    # movies_data = [
-    #     {
-    #         "title": "Побег из Шоушенка",
-    #         "description": "Банкир несправедливо осуждён и планирует побег из тюрьмы Шоушенк.",
-    #         "slug": "pobeg-iz-shoushenka",
-    #     },
-    #     {
-    #         "title": "Интерстеллар",
-    #         "description": "Команда исследователей путешествует сквозь червоточину в космосе в поисках нового дома для человечества.",
-    #         "slug": "interstellar",
-    #     },
-    #     {
-    #         "title": "Начало",
-    #         "description": "Профессиональный вор проникает в сны людей, чтобы украсть или внедрить идеи.",
-    #         "slug": "nachalo",
-    #     },
-    #     {
-    #         "title": "Зелёная миля",
-    #         "description": "Охранник тюрьмы обнаруживает, что один из заключённых обладает мистическими способностями.",
-    #         "slug": "zelenaya-milya",
-    #     },
-    #     {
-    #         "title": "Криминальное чтиво",
-    #         "description": "Переплетённые истории преступников, боксера и пары грабителей.",
-    #         "slug": "kriminalnoe-chtivo",
-    #     },
-    # ]
-    # for movie_info in movies_data:
-    #     storage.create(MovieCreate(**movie_info))
-
-    log.warning(
-        "Восстановлены данные из файла хранилища `%s`",
-        MOVIE_STORAGE_FILENAME,
-    )
-except ValidationError as error:
-    storage = MovieStorage()
-    storage.save_to_file()
-    log.warning(
-        "Перезаписан файл хранилища `%s` из-за ошибки %s.",
-        MOVIE_STORAGE_FILENAME,
-        error,
-    )
+storage = MovieStorage()
+# movies_data = [
+#     {
+#         "title": "Побег из Шоушенка",
+#         "description": "Банкир несправедливо осуждён и планирует побег из тюрьмы Шоушенк.",
+#         "slug": "pobeg-iz-shoushenka",
+#     },
+#     {
+#         "title": "Интерстеллар",
+#         "description": "Команда исследователей путешествует сквозь червоточину в космосе в поисках нового дома для человечества.",
+#         "slug": "interstellar",
+#     },
+#     {
+#         "title": "Начало",
+#         "description": "Профессиональный вор проникает в сны людей, чтобы украсть или внедрить идеи.",
+#         "slug": "nachalo",
+#     },
+#     {
+#         "title": "Зелёная миля",
+#         "description": "Охранник тюрьмы обнаруживает, что один из заключённых обладает мистическими способностями.",
+#         "slug": "zelenaya-milya",
+#     },
+#     {
+#         "title": "Криминальное чтиво",
+#         "description": "Переплетённые истории преступников, боксера и пары грабителей.",
+#         "slug": "kriminalnoe-chtivo",
+#     },
+# ]
+# for movie_info in movies_data:
+#     storage.create(MovieCreate(**movie_info))
