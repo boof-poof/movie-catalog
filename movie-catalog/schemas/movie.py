@@ -52,9 +52,16 @@ class MoviePartialUpdate(BaseMovie):
     description: str | None = None
 
 
+class MovieRead(BaseMovie):
+    """
+    Модель для чтения данных по фильму
+    """
+
+
 class Movie(BaseMovie):
     """
     Модель фильма
     """
 
     slug: str
+    notes: str | None = None
