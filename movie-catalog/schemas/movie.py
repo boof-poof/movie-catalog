@@ -57,6 +57,8 @@ class MovieRead(BaseMovie):
     Модель для чтения данных по фильму
     """
 
+    slug: str
+
 
 class Movie(BaseMovie):
     """
