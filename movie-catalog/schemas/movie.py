@@ -43,6 +43,15 @@ class MovieUpdate(BaseMovie):
     """
 
 
+class MoviePartialUpdate(BaseMovie):
+    """
+    Модель для частичного обновления информации о фильме
+    """
+
+    title: str | None = None
+    description: str | None = None
+
+
 class Movie(BaseMovie):
     """
     Модель фильма

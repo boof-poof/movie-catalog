@@ -10,6 +10,7 @@ from api.api_v1.movies.crud import get_movie_by_slug, storage
 from schemas.movie import (
     Movie,
     MovieUpdate,
+    MoviePartialUpdate,
 )
 
 router = APIRouter(
@@ -53,6 +54,20 @@ def update_movie(
     target_movie_in: MovieUpdate,
 ) -> Movie:
     return storage.update(
+        movie=target_movie,
+        movie_in=target_movie_in,
+    )
+
+
+@router.patch(
+    "/",
+    response_model=Movie,
+)
+def update_movie_partial(
+    target_movie: MovieBySlug,
+    target_movie_in: MoviePartialUpdate,
+) -> Movie:
+    return storage.update_partial(
         movie=target_movie,
         movie_in=target_movie_in,
     )

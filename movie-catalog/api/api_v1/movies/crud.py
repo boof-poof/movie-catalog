@@ -2,7 +2,12 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 from starlette import status
 
-from schemas.movie import Movie, MovieCreate, MovieUpdate
+from schemas.movie import (
+    Movie,
+    MovieCreate,
+    MovieUpdate,
+    MoviePartialUpdate,
+)
 
 
 class MovieStorage(BaseModel):
@@ -33,6 +38,18 @@ class MovieStorage(BaseModel):
         movie_in: MovieUpdate,
     ) -> Movie:
         for field_name, field_value in movie_in:
+            setattr(movie, field_name, field_value)
+        return movie
+
+    def update_partial(
+        self,
+        movie: Movie,
+        movie_in: MoviePartialUpdate,
+    ) -> Movie:
+        # exclude_none - исключает из результата поля, значение которых равно None.
+        # exclude_unset - исключает поля, которые не были явно переданы.
+        # exclude_defaults - исключает поля, у которых текущее значение совпадает со значением по умолчанию.
+        for field_name, field_value in movie_in.model_dump(exclude_unset=True).items():
             setattr(movie, field_name, field_value)
         return movie
 
