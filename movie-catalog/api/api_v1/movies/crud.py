@@ -3,6 +3,7 @@ import logging
 from fastapi import (
     HTTPException,
     status,
+    BackgroundTasks,
 )
 from pydantic import (
     BaseModel,
@@ -32,6 +33,16 @@ def get_movie_by_slug(slug: str) -> Movie | None:
         status_code=status.HTTP_404_NOT_FOUND,
         detail="Фильм не найден",
     )
+
+
+def save_movie_to_storage(
+    background_tasks: BackgroundTasks,
+) -> None:
+    log.info("Код для выполнения до входа внутрь view")
+    yield
+    # после yield код для выполнения после покидания view функции
+    log.info("Добавляем фоновую задачу для вызова storage.save_state")
+    background_tasks.add_task(storage.save_to_file)
 
 
 class MovieStorage(BaseModel):

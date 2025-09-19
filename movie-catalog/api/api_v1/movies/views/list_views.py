@@ -1,12 +1,13 @@
 from fastapi import (
     APIRouter,
     status,
-    BackgroundTasks,
+    Depends,
 )
 
 from api.api_v1.movies.crud import (
     storage,
 )
+from api.api_v1.movies.crud import save_movie_to_storage
 from schemas.movie import (
     Movie,
     MovieCreate,
@@ -16,6 +17,7 @@ from schemas.movie import (
 router = APIRouter(
     prefix="/movies",
     tags=["Movies"],
+    dependencies=[Depends(save_movie_to_storage)],
 )
 
 
@@ -34,7 +36,5 @@ def read_movies() -> list[Movie]:
 )
 def create_movie(
     movie_data: MovieCreate,
-    background_tasks: BackgroundTasks,
 ) -> Movie:
-    background_tasks.add_task(storage.save_to_file)
     return storage.create(movie_data)
