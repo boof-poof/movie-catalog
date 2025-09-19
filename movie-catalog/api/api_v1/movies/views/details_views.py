@@ -4,7 +4,6 @@ from fastapi import (
     Depends,
     APIRouter,
     status,
-    BackgroundTasks,
 )
 
 from api.api_v1.movies.crud import get_movie_by_slug, storage
@@ -54,9 +53,7 @@ def read_movie(
 def update_movie(
     target_movie: MovieBySlug,
     target_movie_in: MovieUpdate,
-    background_tasks: BackgroundTasks,
 ) -> Movie:
-    background_tasks.add_task(storage.save_to_file)
     return storage.update(
         movie=target_movie,
         movie_in=target_movie_in,
@@ -70,9 +67,7 @@ def update_movie(
 def update_movie_partial(
     target_movie: MovieBySlug,
     target_movie_in: MoviePartialUpdate,
-    background_tasks: BackgroundTasks,
 ) -> Movie:
-    background_tasks.add_task(storage.save_to_file)
     return storage.update_partial(
         movie=target_movie,
         movie_in=target_movie_in,
@@ -85,7 +80,5 @@ def update_movie_partial(
 )
 def delete_short_url(
     target_movie: MovieBySlug,
-    background_tasks: BackgroundTasks,
 ) -> None:
     storage.delete(movie_in=target_movie)
-    background_tasks.add_task(storage.save_to_file)
