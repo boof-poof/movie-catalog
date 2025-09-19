@@ -4,6 +4,7 @@ from fastapi import (
     HTTPException,
     status,
     BackgroundTasks,
+    Request,
 )
 from pydantic import (
     BaseModel,
@@ -21,6 +22,17 @@ from schemas.movie import (
     MoviePartialUpdate,
 )
 
+
+UNSAFE_METHODS = frozenset(
+    {
+        "POST",
+        "PUT",
+        "DELETE",
+        "PATCH",
+    }
+)
+
+
 log = logging.getLogger(__name__)
 
 
@@ -36,12 +48,22 @@ def get_movie_by_slug(slug: str) -> Movie | None:
 
 
 def save_movie_to_storage(
+    request: Request,
     background_tasks: BackgroundTasks,
 ) -> None:
-    log.info("Код для выполнения до входа внутрь view")
+    log.info("Входящий запрос методом: %s", request.method)
     yield
     # после yield код для выполнения после покидания view функции
-    log.info("Добавляем фоновую задачу для вызова storage.save_state")
+    if request.method not in UNSAFE_METHODS:
+        log.warning(
+            "Метод %s не включен в UNSAFE_METHODS=%s",
+            request.method,
+            # set(UNSAFE_METHODS),
+            ", ".join(UNSAFE_METHODS),
+        )
+        return
+
+    log.info("Добавляем фоновую задачу для вызова storage.save_to_file")
     background_tasks.add_task(storage.save_to_file)
 
 
