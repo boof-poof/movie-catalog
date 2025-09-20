@@ -3,10 +3,14 @@ import re
 from typing import Annotated
 
 from fastapi import (
-    Header,
     HTTPException,
     status,
     Request,
+    Depends,
+)
+from fastapi.security import (
+    HTTPAuthorizationCredentials,
+    HTTPBearer,
 )
 
 from core.config import API_TOKENS
@@ -55,6 +59,11 @@ UNSAFE_METHODS = frozenset(
         "PATCH",
     }
 )
+static_api_token = HTTPBearer(
+    scheme_name="Static API token",
+    description="Описание для токена",
+    auto_error=False,
+)
 
 log = logging.getLogger(__name__)
 
@@ -90,11 +99,22 @@ def is_unsafe_method(method: str) -> bool:
 def api_token_required_for_unsafe_methods(
     request: Request,
     api_token: Annotated[
-        str,
-        Header(alias="x-auth-token"),
-    ] = "",
+        HTTPAuthorizationCredentials | None,
+        Depends(static_api_token),
+    ] = None,
 ):
-    if is_unsafe_method(request.method) and api_token not in API_TOKENS:
+    log.info("API token obj: %s", api_token)
+
+    if is_unsafe_method(request.method):
+        return
+
+    if not api_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="API token is required",
+        )
+
+    if api_token.credentials not in API_TOKENS:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid API token",
