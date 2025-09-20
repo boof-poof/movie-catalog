@@ -18,3 +18,8 @@ API_TOKENS: frozenset[str] = frozenset(
         "IXkkUhb7WDIhed8GXG2a8Q",
     }
 )
+# Пользователи для теста
+USERS_DB: dict[str, str] = {
+    "sam": "sampassword",
+    "bob": "bobpassword",
+}
