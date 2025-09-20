@@ -8,7 +8,9 @@ from api.api_v1.movies.crud import (
     storage,
 )
 from api.api_v1.movies.crud import save_movie_to_storage
-from api.api_v1.movies.dependecies import user_basic_auth_required
+from api.api_v1.movies.dependecies import (
+    api_token_or_user_basic_auth_required_for_unsafe_methods,
+)
 from schemas.movie import (
     Movie,
     MovieCreate,
@@ -20,7 +22,7 @@ router = APIRouter(
     tags=["Movies"],
     dependencies=[
         Depends(save_movie_to_storage),
-        Depends(user_basic_auth_required),
+        Depends(api_token_or_user_basic_auth_required_for_unsafe_methods),
     ],
     responses={
         status.HTTP_401_UNAUTHORIZED: {
