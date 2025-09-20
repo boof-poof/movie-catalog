@@ -8,6 +8,7 @@ from api.api_v1.movies.crud import (
     storage,
 )
 from api.api_v1.movies.crud import save_movie_to_storage
+from api.api_v1.movies.dependecies import api_token_required_for_unsafe_methods
 from schemas.movie import (
     Movie,
     MovieCreate,
@@ -17,7 +18,22 @@ from schemas.movie import (
 router = APIRouter(
     prefix="/movies",
     tags=["Movies"],
-    dependencies=[Depends(save_movie_to_storage)],
+    dependencies=[
+        Depends(save_movie_to_storage),
+        Depends(api_token_required_for_unsafe_methods),
+    ],
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Unauthenticated. Only for unsafe methods.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Invalid API token",
+                    },
+                },
+            },
+        },
+    },
 )
 
 

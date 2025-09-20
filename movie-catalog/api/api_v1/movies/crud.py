@@ -11,6 +11,7 @@ from pydantic import (
     ValidationError,
 )
 
+from api.api_v1.movies.dependecies import is_unsafe_method
 from core.config import (
     MOVIE_STORAGE_FILEPATH,
     MOVIE_STORAGE_FILENAME,
@@ -21,17 +22,6 @@ from schemas.movie import (
     MovieUpdate,
     MoviePartialUpdate,
 )
-
-
-UNSAFE_METHODS = frozenset(
-    {
-        "POST",
-        "PUT",
-        "DELETE",
-        "PATCH",
-    }
-)
-
 
 log = logging.getLogger(__name__)
 
@@ -54,17 +44,9 @@ def save_movie_to_storage(
     log.info("Входящий запрос методом: %s", request.method)
     yield
     # после yield код для выполнения после покидания view функции
-    if request.method not in UNSAFE_METHODS:
-        log.warning(
-            "Метод %s не включен в UNSAFE_METHODS=%s",
-            request.method,
-            # set(UNSAFE_METHODS),
-            ", ".join(UNSAFE_METHODS),
-        )
-        return
-
-    log.info("Добавляем фоновую задачу для вызова storage.save_to_file")
-    background_tasks.add_task(storage.save_to_file)
+    if is_unsafe_method(request.method):
+        log.info("Добавляем фоновую задачу для вызова storage.save_to_file")
+        background_tasks.add_task(storage.save_to_file)
 
 
 class MovieStorage(BaseModel):
