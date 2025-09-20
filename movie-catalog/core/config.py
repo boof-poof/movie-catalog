@@ -10,3 +10,11 @@ LOG_LEVEL = logging.INFO
 LOG_FORMAT: str = (
     "[%(asctime)s.%(msecs)03d] %(module)10s:%(lineno)-3d %(levelname)-7s - %(message)s"
 )
+
+# Токены для теста
+API_TOKENS: frozenset[str] = frozenset(
+    {
+        "dLwVIMW5Q6Ghkgl9KjfEJg",
+        "IXkkUhb7WDIhed8GXG2a8Q",
+    }
+)
