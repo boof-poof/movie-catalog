@@ -3,7 +3,7 @@ import re
 from typing import Annotated
 
 from fastapi import (
-    Query,
+    Header,
     HTTPException,
     status,
     Request,
@@ -91,7 +91,7 @@ def api_token_required_for_unsafe_methods(
     request: Request,
     api_token: Annotated[
         str,
-        Query(),
+        Header(alias="x-auth-token"),
     ] = "",
 ):
     if is_unsafe_method(request.method) and api_token not in API_TOKENS:
