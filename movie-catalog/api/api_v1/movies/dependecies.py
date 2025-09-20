@@ -9,11 +9,11 @@ from fastapi import (
     Depends,
 )
 from fastapi.security import (
-    HTTPAuthorizationCredentials,
-    HTTPBearer,
+    HTTPBasic,
+    HTTPBasicCredentials,
 )
 
-from core.config import API_TOKENS
+from core.config import USERS_DB
 
 TRANSLIT_MAP = {
     "ё": "yo",
@@ -59,9 +59,9 @@ UNSAFE_METHODS = frozenset(
         "PATCH",
     }
 )
-static_api_token = HTTPBearer(
-    scheme_name="Static API token",
-    description="Описание для токена",
+user_basic_auth = HTTPBasic(
+    scheme_name="Basic Auth",
+    description="Basic username + password auth",
     auto_error=False,
 )
 
@@ -96,26 +96,27 @@ def is_unsafe_method(method: str) -> bool:
     return is_unsafe
 
 
-def api_token_required_for_unsafe_methods(
+def user_basic_auth_required(
     request: Request,
-    api_token: Annotated[
-        HTTPAuthorizationCredentials | None,
-        Depends(static_api_token),
+    credentials: Annotated[
+        HTTPBasicCredentials | None,
+        Depends(user_basic_auth),
     ] = None,
 ):
-    log.info("API token obj: %s", api_token)
+    log.info("User auth credentials: %s", credentials)
 
     if is_unsafe_method(request.method):
         return
 
-    if not api_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="API token is required",
-        )
+    if (
+        credentials
+        and credentials.username in USERS_DB
+        and USERS_DB[credentials.username] == credentials.password
+    ):
+        return
 
-    if api_token.credentials not in API_TOKENS:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid API token",
-        )
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="User credentials required. Invalid username or password.",
+        headers={"WWW-Authenticate": "Basic"},
+    )
