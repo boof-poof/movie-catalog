@@ -17,9 +17,7 @@ from fastapi.security import (
 
 from api.api_v1.auth.services import (
     redis_tokens,
-)
-from core.config import (
-    USERS_DB,
+    redis_users,
 )
 
 TRANSLIT_MAP = {
@@ -125,10 +123,9 @@ def validate_api_token(
 def validate_basic_auth(
     credentials: HTTPBasicCredentials | None,
 ) -> None:
-    if (
-        credentials
-        and credentials.username in USERS_DB
-        and USERS_DB[credentials.username] == credentials.password
+    if credentials and redis_users.validate_user_password(
+        credentials.username,
+        credentials.password,
     ):
         return None
 
