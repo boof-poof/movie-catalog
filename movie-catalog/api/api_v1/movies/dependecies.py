@@ -15,9 +15,10 @@ from fastapi.security import (
     HTTPBearer,
 )
 
+from api.api_v1.movies.redis import redis_tokens
 from core.config import (
     USERS_DB,
-    API_TOKENS,
+    REDIS_TOKENS_SET_NAME,
 )
 
 TRANSLIT_MAP = {
@@ -109,7 +110,10 @@ def is_unsafe_method(method: str) -> bool:
 def validate_api_token(
     api_token: HTTPAuthorizationCredentials,
 ) -> None:
-    if api_token.credentials in API_TOKENS:
+    if redis_tokens.sismember(
+        REDIS_TOKENS_SET_NAME,
+        api_token.credentials,
+    ):
         return
 
     raise HTTPException(
