@@ -15,10 +15,11 @@ from fastapi.security import (
     HTTPBearer,
 )
 
-from api.api_v1.movies.redis import redis_tokens
+from api.api_v1.auth.services import (
+    redis_tokens,
+)
 from core.config import (
     USERS_DB,
-    REDIS_TOKENS_SET_NAME,
 )
 
 TRANSLIT_MAP = {
